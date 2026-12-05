@@ -1,3 +1,4 @@
+
 package com.example.personalexpensetracker;
 
 import android.app.Activity;
@@ -11,69 +12,104 @@ import android.widget.Toast;
 
 public class ResetPasswordActivity extends Activity {
 
-    EditText newPasswordInput, confirmNewPasswordInput;
-    Button resetButton, backToLoginButton;
+    private EditText newPasswordInput;
+    private EditText confirmNewPasswordInput;
+
+    private Button resetButton;
+    private Button backToLoginButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_reset_password);
 
         newPasswordInput = findViewById(R.id.newPasswordInput);
         confirmNewPasswordInput = findViewById(R.id.confirmNewPasswordInput);
+
         resetButton = findViewById(R.id.resetButton);
         backToLoginButton = findViewById(R.id.backToLoginButton);
 
-        resetButton.setOnClickListener(v -> {
-            String newPassword =
-                    newPasswordInput.getText().toString().trim();
-            String confirmPassword =
-                    confirmNewPasswordInput.getText().toString().trim();
+        resetButton.setOnClickListener(v -> resetPassword());
 
-            if (newPassword.isEmpty() || confirmPassword.isEmpty()) {
-                Toast.makeText(this, "Fill in both password fields",
-                        Toast.LENGTH_SHORT).show();
-            } else if (newPassword.length() < 6) {
-                Toast.makeText(this, "Password must be at least 6 characters",
-                        Toast.LENGTH_SHORT).show();
-            } else if (!newPassword.equals(confirmPassword)) {
-                Toast.makeText(this, "Passwords do not match",
-                        Toast.LENGTH_SHORT).show();
-            } else {
-                String email = getIntent().getStringExtra("email");
+        backToLoginButton.setOnClickListener(v -> openLogin());
+    }
 
-                SharedPreferences prefs =
-                        getSharedPreferences("ExpenseMatePrefs", MODE_PRIVATE);
+    private void resetPassword() {
 
-                String savedEmail = prefs.getString("email", "");
+        String newPassword =
+                newPasswordInput.getText().toString();
 
-                if (email == null || !email.equals(savedEmail)
-                        || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                    Toast.makeText(this, "Please restart password recovery",
-                            Toast.LENGTH_SHORT).show();
-                    finish();
-                    return;
-                }
+        String confirmPassword =
+                confirmNewPasswordInput.getText().toString();
 
-                prefs.edit()
-                        .putString("password", newPassword)
-                        .apply();
+        if (newPassword.isEmpty() || confirmPassword.isEmpty()) {
 
-                Toast.makeText(this, "Password reset successfully!",
-                        Toast.LENGTH_SHORT).show();
+            showMessage("Fill in both password fields");
+            return;
+        }
 
-                Intent intent = new Intent(
-                        ResetPasswordActivity.this, LoginActivity.class);
-                startActivity(intent);
-                finish();
-            }
-        });
+        if (newPassword.length() < 6) {
 
-        backToLoginButton.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    ResetPasswordActivity.this, LoginActivity.class);
-            startActivity(intent);
+            showMessage("Password must be at least 6 characters");
+            return;
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+
+            showMessage("Passwords do not match");
+            return;
+        }
+
+        String email = getIntent().getStringExtra("email");
+
+        SharedPreferences prefs = getSharedPreferences(
+                "ExpenseMatePrefs",
+                MODE_PRIVATE
+        );
+
+        String savedEmail = prefs.getString("email", "");
+
+        if (email == null ||
+                !email.equalsIgnoreCase(savedEmail) ||
+                !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+
+            showMessage("Please restart password recovery");
             finish();
-        });
+            return;
+        }
+
+        prefs.edit()
+                .putString("password", newPassword)
+                .apply();
+
+        showMessage("Password reset successfully!");
+
+        openLogin();
+    }
+
+    private void openLogin() {
+
+        Intent intent = new Intent(
+                ResetPasswordActivity.this,
+                LoginActivity.class
+        );
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        startActivity(intent);
+        finish();
+    }
+
+    private void showMessage(String message) {
+
+        Toast.makeText(
+                this,
+                message,
+                Toast.LENGTH_SHORT
+        ).show();
     }
 }

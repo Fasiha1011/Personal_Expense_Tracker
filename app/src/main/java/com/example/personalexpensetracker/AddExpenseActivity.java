@@ -4,23 +4,24 @@ package com.example.personalexpensetracker;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
-import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.DatePicker;
-import android.view.ViewGroup;
-import android.widget.LinearLayout.LayoutParams;
+import android.text.InputType;
 
-import java.util.Calendar;
 import java.util.Locale;
 
 public class AddExpenseActivity extends Activity {
 
-    private EditText titleInput, amountInput;
+    private EditText titleInput;
+    private EditText amountInput;
     private Spinner categorySpinner;
     private DatePicker datePicker;
     private DatabaseHelper databaseHelper;
@@ -31,56 +32,90 @@ public class AddExpenseActivity extends Activity {
 
         databaseHelper = new DatabaseHelper(this);
 
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setFillViewport(true);
+
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(32, 32, 32, 32);
-        layout.setGravity(Gravity.CENTER_VERTICAL);
+        layout.setBackgroundColor(0xFFF5F7FB);
+
+        scrollView.addView(layout);
 
         TextView heading = new TextView(this);
-        heading.setText("Add Expense");
+        heading.setText("Add New Expense");
         heading.setTextSize(28);
-        heading.setPadding(0, 0, 0, 24);
+        heading.setTextColor(0xFF243B64);
+        heading.setGravity(Gravity.CENTER);
+        heading.setPadding(0, 10, 0, 16);
         layout.addView(heading);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Enter the details of your spending");
+        subtitle.setTextSize(15);
+        subtitle.setTextColor(0xFF666666);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(0, 0, 0, 20);
+        layout.addView(subtitle);
 
         titleInput = new EditText(this);
         titleInput.setHint("Expense title (e.g. Lunch)");
+        titleInput.setSingleLine(true);
         layout.addView(titleInput);
 
         amountInput = new EditText(this);
         amountInput.setHint("Amount in Rs.");
         amountInput.setInputType(
-                android.text.InputType.TYPE_CLASS_NUMBER
-                        | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                InputType.TYPE_CLASS_NUMBER |
+                        InputType.TYPE_NUMBER_FLAG_DECIMAL
+        );
+        amountInput.setSingleLine(true);
         layout.addView(amountInput);
 
         TextView categoryLabel = new TextView(this);
-        categoryLabel.setText("Select category");
+        categoryLabel.setText("Select Category");
         categoryLabel.setTextSize(16);
+        categoryLabel.setTextColor(0xFF243B64);
+        categoryLabel.setPadding(0, 16, 0, 8);
         layout.addView(categoryLabel);
 
         categorySpinner = new Spinner(this);
+
         String[] categories = {
                 "Food", "Transport", "Shopping",
                 "Bills", "Education", "Health", "Other"
         };
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, categories);
+                this,
+                android.R.layout.simple_spinner_item,
+                categories
+        );
+
         adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
         categorySpinner.setAdapter(adapter);
         layout.addView(categorySpinner);
 
         TextView dateLabel = new TextView(this);
-        dateLabel.setText("Select date");
+        dateLabel.setText("Select Date");
         dateLabel.setTextSize(16);
+        dateLabel.setTextColor(0xFF243B64);
+        dateLabel.setPadding(0, 16, 0, 8);
         layout.addView(dateLabel);
 
         datePicker = new DatePicker(this);
         datePicker.setCalendarViewShown(false);
-        layout.addView(datePicker, new LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        layout.addView(
+                datePicker,
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+        );
 
         Button saveButton = new Button(this);
         saveButton.setText("Save Expense");
@@ -93,17 +128,20 @@ public class AddExpenseActivity extends Activity {
         saveButton.setOnClickListener(v -> saveExpense());
         backButton.setOnClickListener(v -> finish());
 
-        setContentView(layout);
+        setContentView(scrollView);
     }
 
     private void saveExpense() {
+
         String title = titleInput.getText().toString().trim();
         String amountText = amountInput.getText().toString().trim();
 
         if (title.isEmpty() || amountText.isEmpty()) {
-            Toast.makeText(this,
+            Toast.makeText(
+                    this,
                     "Please enter title and amount",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
@@ -112,14 +150,21 @@ public class AddExpenseActivity extends Activity {
         try {
             amount = Double.parseDouble(amountText);
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Enter a valid amount",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "Please enter a valid amount",
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
-        if (!Double.isFinite(amount) || amount <= 0) {
-            Toast.makeText(this, "Amount must be greater than zero",
-                    Toast.LENGTH_SHORT).show();
+        if (Double.isNaN(amount) ||
+                Double.isInfinite(amount) || amount <= 0) {
+            Toast.makeText(
+                    this,
+                    "Amount must be greater than zero",
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
@@ -128,26 +173,39 @@ public class AddExpenseActivity extends Activity {
         int day = datePicker.getDayOfMonth();
 
         String date = String.format(
-                Locale.US, "%04d-%02d-%02d", year, month, day);
+                Locale.US,
+                "%04d-%02d-%02d",
+                year, month, day
+        );
 
-        String category = categorySpinner.getSelectedItem().toString();
+        String category =
+                categorySpinner.getSelectedItem().toString();
 
         boolean saved = databaseHelper.addExpense(
-                title, amount, category, date);
+                title, amount, category, date
+        );
 
         if (saved) {
-            Toast.makeText(this, "Expense saved successfully!",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "Expense saved successfully!",
+                    Toast.LENGTH_SHORT
+            ).show();
+
             finish();
         } else {
-            Toast.makeText(this, "Could not save expense",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "Could not save expense",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+
         if (databaseHelper != null) {
             databaseHelper.close();
         }

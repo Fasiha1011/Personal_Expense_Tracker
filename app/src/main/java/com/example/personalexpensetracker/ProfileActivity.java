@@ -1,3 +1,4 @@
+
 package com.example.personalexpensetracker;
 
 import android.app.Activity;
@@ -21,6 +22,7 @@ public class ProfileActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_profile);
 
         TextView profileName = findViewById(R.id.profileName);
@@ -33,33 +35,65 @@ public class ProfileActivity extends Activity {
 
         profileImage = findViewById(R.id.profileImage);
 
-        prefs = getSharedPreferences("ExpenseMatePrefs", MODE_PRIVATE);
+        prefs = getSharedPreferences(
+                "ExpenseMatePrefs",
+                MODE_PRIVATE
+        );
 
+        // Load user information
         String name = prefs.getString("name", "ExpenseMate User");
         String email = prefs.getString("email", "No email saved");
 
         profileName.setText(name);
         profileEmail.setText(email);
 
+        // Load saved profile photo
         loadProfilePhoto();
 
+        // Change Profile Photo
         changePhotoButton.setOnClickListener(v -> {
+
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("image/*");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
 
             startActivityForResult(intent, PICK_IMAGE_REQUEST);
         });
 
+        // Remove Profile Photo
         removePhotoButton.setOnClickListener(v -> {
+
             new AlertDialog.Builder(ProfileActivity.this)
                     .setTitle("Remove Profile Photo")
                     .setMessage("Are you sure you want to remove your photo?")
-                    .setNegativeButton("Cancel", (dialog, which) -> {
-                        dialog.dismiss();
-                    })
+
+                    .setNegativeButton("Cancel", (dialog, which) ->
+                            dialog.dismiss())
+
                     .setPositiveButton("Remove", (dialog, which) -> {
-                        prefs.edit().remove("profilePhoto").apply();
+
+                        String savedPhoto =
+                                prefs.getString("profilePhoto", null);
+
+                        if (savedPhoto != null) {
+                            try {
+                                Uri oldUri = Uri.parse(savedPhoto);
+
+                                getContentResolver()
+                                        .releasePersistableUriPermission(
+                                                oldUri,
+                                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                        );
+
+                            } catch (Exception ignored) {
+                            }
+                        }
+
+                        prefs.edit()
+                                .remove("profilePhoto")
+                                .apply();
 
                         profileImage.setImageResource(
                                 android.R.drawable.ic_menu_myplaces
@@ -74,17 +108,20 @@ public class ProfileActivity extends Activity {
                     .show();
         });
 
+        // Back Button
         backButton.setOnClickListener(v -> finish());
 
+        // Logout Button
         logoutButton.setOnClickListener(v -> {
+
             Intent intent = new Intent(
                     ProfileActivity.this,
                     LoginActivity.class
             );
 
             intent.setFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK
-                            | Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
             );
 
             startActivity(intent);
@@ -92,40 +129,51 @@ public class ProfileActivity extends Activity {
         });
     }
 
+    // Load saved profile photo
     private void loadProfilePhoto() {
+
         String savedPhoto = prefs.getString("profilePhoto", null);
 
         if (savedPhoto != null) {
+
             try {
-                profileImage.setImageURI(Uri.parse(savedPhoto));
+
+                Uri imageUri = Uri.parse(savedPhoto);
+                profileImage.setImageURI(imageUri);
+
             } catch (Exception e) {
+
                 profileImage.setImageResource(
                         android.R.drawable.ic_menu_myplaces
                 );
             }
+
         } else {
+
             profileImage.setImageResource(
                     android.R.drawable.ic_menu_myplaces
             );
         }
     }
 
+    // Handle selected image
     @Override
     protected void onActivityResult(
             int requestCode,
             int resultCode,
-            Intent data
-    ) {
+            Intent data) {
+
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == PICK_IMAGE_REQUEST
-                && resultCode == RESULT_OK
-                && data != null
-                && data.getData() != null) {
+        if (requestCode == PICK_IMAGE_REQUEST &&
+                resultCode == RESULT_OK &&
+                data != null &&
+                data.getData() != null) {
 
             Uri imageUri = data.getData();
 
             try {
+
                 int takeFlags = data.getFlags()
                         & Intent.FLAG_GRANT_READ_URI_PERMISSION;
 
@@ -147,6 +195,7 @@ public class ProfileActivity extends Activity {
                 ).show();
 
             } catch (Exception e) {
+
                 Toast.makeText(
                         this,
                         "Unable to save photo. Please try another image.",

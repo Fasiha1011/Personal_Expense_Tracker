@@ -1,3 +1,4 @@
+
 package com.example.personalexpensetracker;
 
 import android.app.Activity;
@@ -16,8 +17,11 @@ public class SplashActivity extends Activity {
 
         getStartedButton.setOnClickListener(v -> {
             Intent intent = new Intent(
-                    SplashActivity.this, LoginActivity.class);
+                    SplashActivity.this,
+                    LoginActivity.class
+            );
             startActivity(intent);
+            finish();
         });
     }
 }

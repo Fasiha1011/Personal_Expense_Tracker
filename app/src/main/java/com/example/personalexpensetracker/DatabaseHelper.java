@@ -41,7 +41,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public void onUpgrade(
             SQLiteDatabase db, int oldVersion, int newVersion) {
 
-        // Add the settings table to an existing database
         if (oldVersion < 2) {
             db.execSQL(
                     "CREATE TABLE IF NOT EXISTS settings (" +
@@ -53,8 +52,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Add a new expense
     public boolean addExpense(
-            String title, double amount,
-            String category, String date) {
+            String title,
+            double amount,
+            String category,
+            String date) {
 
         SQLiteDatabase db = getWritableDatabase();
 
@@ -65,8 +66,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("date", date);
 
         long result = db.insert("expenses", null, values);
-
-        db.close();
 
         return result != -1;
     }
@@ -95,12 +94,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         double total = 0;
 
-        if (cursor.moveToFirst() && !cursor.isNull(0)) {
-            total = cursor.getDouble(0);
+        try {
+            if (cursor.moveToFirst() && !cursor.isNull(0)) {
+                total = cursor.getDouble(0);
+            }
+        } finally {
+            cursor.close();
         }
-
-        cursor.close();
-        db.close();
 
         return total;
     }
@@ -121,8 +121,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 SQLiteDatabase.CONFLICT_REPLACE
         );
 
-        db.close();
-
         return result != -1;
     }
 
@@ -139,13 +137,54 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         double balance = 0;
 
-        if (cursor.moveToFirst()) {
-            balance = cursor.getDouble(0);
+        try {
+            if (cursor.moveToFirst()) {
+                balance = cursor.getDouble(0);
+            }
+        } finally {
+            cursor.close();
         }
 
-        cursor.close();
-        db.close();
-
         return balance;
+    }
+
+    // Update an existing expense
+    public boolean updateExpense(
+            int id,
+            String title,
+            double amount,
+            String category,
+            String date) {
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("title", title);
+        values.put("amount", amount);
+        values.put("category", category);
+        values.put("date", date);
+
+        int result = db.update(
+                "expenses",
+                values,
+                "id = ?",
+                new String[]{String.valueOf(id)}
+        );
+
+        return result > 0;
+    }
+
+    // Delete an expense
+    public boolean deleteExpense(int id) {
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        int result = db.delete(
+                "expenses",
+                "id = ?",
+                new String[]{String.valueOf(id)}
+        );
+
+        return result > 0;
     }
 }
