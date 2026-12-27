@@ -1,0 +1,172 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "ExpenseMate Cloud Sync API",
+		"description": "Postman Collection for testing ExpenseMate Web Service & Cloud Sync API endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Sync Expenses (POST)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "X-API-Key",
+						"value": "{{API_KEY}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\n  {\n    \"local_id\": \"1\",\n    \"title\": \"Groceries\",\n    \"amount\": \"45.50\",\n    \"category\": \"Food\",\n    \"expense_date\": \"2025-02-23\"\n  },\n  {\n    \"local_id\": \"2\",\n    \"title\": \"Bus Fare\",\n    \"amount\": \"2.50\",\n    \"category\": \"Transport\",\n    \"expense_date\": \"2025-02-23\"\n  }\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASE_URL}}?action=sync&device_id={{DEVICE_ID}}",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"query": [
+						{
+							"key": "action",
+							"value": "sync"
+						},
+						{
+							"key": "device_id",
+							"value": "{{DEVICE_ID}}"
+						}
+					]
+				},
+				"description": "Uploads array of offline expenses from mobile device SQLite database to cloud API server."
+			},
+			"response": [
+				{
+					"name": "Successful Sync Response",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-API-Key",
+								"value": "sample_secret_key"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "[\n  {\n    \"local_id\": \"1\",\n    \"title\": \"Groceries\",\n    \"amount\": \"45.50\",\n    \"category\": \"Food\",\n    \"expense_date\": \"2025-02-23\"\n  }\n]",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://api.example.com/expenses?action=sync&device_id=abc-123",
+							"protocol": "https",
+							"host": [
+								"api",
+								"example",
+								"com"
+							],
+							"path": [
+								"expenses"
+							],
+							"query": [
+								{
+									"key": "action",
+									"value": "sync"
+								},
+								{
+									"key": "device_id",
+									"value": "abc-123"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"cookie": [],
+					"body": "{\n  \"status\": \"success\",\n  \"synced\": 1,\n  \"message\": \"Expenses successfully synchronized\",\n  \"timestamp\": \"2025-02-23T12:00:00Z\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Fetch Synced Expenses (GET)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "X-API-Key",
+						"value": "{{API_KEY}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}?action=fetch&device_id={{DEVICE_ID}}",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"query": [
+						{
+							"key": "action",
+							"value": "fetch"
+						},
+						{
+							"key": "device_id",
+							"value": "{{DEVICE_ID}}"
+						}
+					]
+				},
+				"description": "Retrieves synced expenses stored on external cloud server for a specific device."
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "BASE_URL",
+			"value": "https://api.example.com/expenses",
+			"type": "string"
+		},
+		{
+			"key": "API_KEY",
+			"value": "your_api_key_here",
+			"type": "string"
+		},
+		{
+			"key": "DEVICE_ID",
+			"value": "test-device-uuid-123",
+			"type": "string"
+		}
+	]
+}
