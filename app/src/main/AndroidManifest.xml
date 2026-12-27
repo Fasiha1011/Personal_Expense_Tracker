@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Internet permission for API and WebView -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -10,7 +16,8 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.PersonalExpenseTracker">
+        android:theme="@style/Theme.PersonalExpenseTracker"
+        android:usesCleartextTraffic="true">
 
         <activity
             android:name=".MainActivity"
@@ -41,23 +48,56 @@
             android:name=".ProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".AddExpenseActivity"
             android:exported="false" />
+
         <activity
             android:name=".TransactionsActivity"
             android:exported="false" />
+
         <activity
             android:name=".CategoriesActivity"
             android:exported="false" />
 
+        <!-- Assignment 4: Cloud Synchronization -->
+        <activity
+            android:name=".CloudSyncActivity"
+            android:exported="false" />
+
+        <!-- Assignment 4: Mini Browser -->
+        <activity
+            android:name=".MiniBrowserActivity"
+            android:exported="false" />
+
+        <!-- Internal Content Provider for Offline Expenses -->
+        <provider
+            android:name=".ExpenseContentProvider"
+            android:authorities="com.example.personalexpensetracker.provider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Optional: Map Integration -->
+        <activity
+            android:name=".MapActivity"
+            android:exported="false" />
+
+        <!-- Advanced & Optional: AI Receipt Scanner (Google ML Kit OCR) -->
+        <activity
+            android:name=".ReceiptScanActivity"
+            android:exported="false" />
+
+        <!-- Splash Screen -->
         <activity
             android:name=".SplashActivity"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
     </application>

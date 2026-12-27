@@ -142,8 +142,6 @@ public class TransactionsActivity extends Activity {
         return super.onContextItemSelected(item);
     }
 
-    // LOAD EXPENSES
-
     private void loadExpenses() {
 
         expenseList.clear();

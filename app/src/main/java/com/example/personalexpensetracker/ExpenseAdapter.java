@@ -16,7 +16,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
-
 public class ExpenseAdapter extends ArrayAdapter<Expense> {
 
     private final Context context;

@@ -1,3 +1,4 @@
+
 package com.example.personalexpensetracker;
 
 import android.app.Activity;
@@ -169,30 +170,54 @@ public class MainActivity extends Activity {
 
         drawerPanel.addView(drawerTitle);
 
+        // Dashboard
         addDrawerItem("Dashboard", () -> {
             closeDrawer(scrim);
         });
 
+        // Add Expense
         addDrawerItem("Add Expense", () -> {
             closeDrawer(scrim);
             startActivity(new Intent(this, AddExpenseActivity.class));
         });
 
+        // Transactions
         addDrawerItem("Transactions", () -> {
             closeDrawer(scrim);
             startActivity(new Intent(this, TransactionsActivity.class));
         });
 
+        // Categories
         addDrawerItem("Categories", () -> {
             closeDrawer(scrim);
             startActivity(new Intent(this, CategoriesActivity.class));
         });
 
+        // My Profile
         addDrawerItem("My Profile", () -> {
             closeDrawer(scrim);
             startActivity(new Intent(this, ProfileActivity.class));
         });
 
+        // Mini Browser
+        addDrawerItem("Mini Browser", () -> {
+            closeDrawer(scrim);
+            startActivity(new Intent(this, MiniBrowserActivity.class));
+        });
+
+        // Cloud Sync
+        addDrawerItem("Cloud Sync", () -> {
+            closeDrawer(scrim);
+            startActivity(new Intent(this, CloudSyncActivity.class));
+        });
+
+        // AI Receipt Scanner (Advanced & Optional: Google ML Kit OCR)
+        addDrawerItem("AI Receipt Scanner", () -> {
+            closeDrawer(scrim);
+            startActivity(new Intent(this, ReceiptScanActivity.class));
+        });
+
+        // Logout
         addDrawerItem("Logout", () -> {
             closeDrawer(scrim);
             logout();

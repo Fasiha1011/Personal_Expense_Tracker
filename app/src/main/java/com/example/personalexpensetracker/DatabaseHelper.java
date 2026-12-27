@@ -19,7 +19,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
 
-        // Table for storing expenses
         db.execSQL(
                 "CREATE TABLE expenses (" +
                         "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -29,7 +28,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "date TEXT NOT NULL)"
         );
 
-        // Table for storing the starting balance
         db.execSQL(
                 "CREATE TABLE settings (" +
                         "id INTEGER PRIMARY KEY, " +
@@ -39,7 +37,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(
-            SQLiteDatabase db, int oldVersion, int newVersion) {
+            SQLiteDatabase db,
+            int oldVersion,
+            int newVersion) {
 
         if (oldVersion < 2) {
             db.execSQL(
@@ -50,7 +50,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    // Add a new expense
     public boolean addExpense(
             String title,
             double amount,
@@ -70,7 +69,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-    // Get all expenses
     public Cursor getAllExpenses() {
 
         SQLiteDatabase db = getReadableDatabase();
@@ -82,7 +80,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         );
     }
 
-    // Calculate total expenses
     public double getTotalExpenses() {
 
         SQLiteDatabase db = getReadableDatabase();
@@ -105,7 +102,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return total;
     }
 
-    // Save or update the starting balance
     public boolean saveStartingBalance(double amount) {
 
         SQLiteDatabase db = getWritableDatabase();
@@ -124,14 +120,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-    // Get the saved starting balance
     public double getStartingBalance() {
 
         SQLiteDatabase db = getReadableDatabase();
 
         Cursor cursor = db.rawQuery(
-                "SELECT starting_balance " +
-                        "FROM settings WHERE id = 1",
+                "SELECT starting_balance FROM settings WHERE id = 1",
                 null
         );
 
@@ -148,7 +142,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return balance;
     }
 
-    // Update an existing expense
     public boolean updateExpense(
             int id,
             String title,
@@ -174,7 +167,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result > 0;
     }
 
-    // Delete an expense
     public boolean deleteExpense(int id) {
 
         SQLiteDatabase db = getWritableDatabase();
